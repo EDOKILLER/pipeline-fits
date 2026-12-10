@@ -12,6 +12,8 @@ Tutte le operazioni di calcolo, senza interfaccia grafica:
   - stack bianco e nero e RGB riproiettando con il WCS
   - analisi scientifiche e oggetti con nome nel campo (SIMBAD)
   - stato della pipeline (JSON) e file di log
+
+© 2026 Edoardo Battistel - Pipeline FITS versione 1.4
 """
 
 import colorsys
@@ -31,6 +33,25 @@ from pathlib import Path
 
 import numpy as np
 from scipy import ndimage as ndi
+
+# --- autore e versione (compaiono nella finestra, nei FITS e nelle immagini) ---
+AUTORE = "Edoardo Battistel"
+VERSIONE = "1.4"
+ANNO = "2026"
+COPYRIGHT = f"© {ANNO} {AUTORE}"
+FIRMA = f"© {AUTORE}"
+COPYRIGHT_ASCII = f"(C) {ANNO} {AUTORE}"     # le intestazioni FITS ammettono solo ASCII
+
+
+def _ascii(testo):
+    """Converte un testo in ASCII stampabile per le intestazioni FITS
+    (è → e, × → x, µ → u, © → (C); gli altri caratteri vengono tolti)."""
+    import unicodedata
+    t = str(testo).replace("©", "(C)").replace("×", "x").replace("µ", "u").replace("μ", "u").replace("λ", "lambda")
+    t = t.replace("—", "-").replace("–", "-").replace("→", "->").replace("°", " deg")
+    t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode("ascii")
+    return "".join(c for c in t if 32 <= ord(c) < 127)
+
 
 from astropy.io import fits
 from astropy.wcs import WCS, FITSFixedWarning
@@ -1374,12 +1395,61 @@ def bilanciamento(rgb_anteprima):
 FORMATI_IMMAGINE = {"TIFF 16 bit": ".tif", "PNG 8 bit": ".png", "JPEG": ".jpg"}
 
 
-def salva_immagine(arr, percorso, formato):
+def _font_firma(px):
+    """Carattere per la firma, alto circa 'px' pixel."""
+    from PIL import ImageFont
+    for nome in ("DejaVuSans.ttf", "arial.ttf", "Arial.ttf", "LiberationSans-Regular.ttf"):
+        try:
+            return ImageFont.truetype(nome, px)
+        except OSError:
+            pass
+    try:
+        return ImageFont.load_default(size=px)
+    except TypeError:
+        return ImageFont.load_default()
+
+
+def applica_firma(a, testo=FIRMA, opacita=0.6):
+    """Scrive la firma (filigrana) nell'angolo in basso a destra di un'immagine
+    float [0,1] già orientata per la visualizzazione (2D o HxWx3). Testo bianco
+    semitrasparente con un'ombra scura, così si legge su fondo chiaro e scuro.
+    Modifica solo l'angolo: anche con immagini enormi non usa memoria extra."""
+    from PIL import Image, ImageDraw
+    ny, nx = a.shape[:2]
+    px = int(max(12, min(200, round(min(ny, nx) * 0.022))))
+    font = _font_firma(px)
+    prova = ImageDraw.Draw(Image.new("L", (1, 1)))
+    x0, y0, x1, y1 = prova.textbbox((0, 0), testo, font=font)
+    ombra = max(1, px // 12)
+    tw, th = x1 - x0 + 2 * ombra + 2, y1 - y0 + 2 * ombra + 2
+    margine = max(4, px // 2)
+    if tw + margine >= nx or th + margine >= ny:
+        return a
+    m_testo = Image.new("L", (tw, th), 0)
+    m_ombra = Image.new("L", (tw, th), 0)
+    ImageDraw.Draw(m_ombra).text((1 + ombra - x0 + ombra, 1 + ombra - y0 + ombra), testo, font=font, fill=255)
+    ImageDraw.Draw(m_testo).text((1 + ombra - x0, 1 + ombra - y0), testo, font=font, fill=255)
+    mt = np.asarray(m_testo, dtype=np.float32) / 255 * opacita
+    mo = np.asarray(m_ombra, dtype=np.float32) / 255 * opacita * 0.7
+    ys, xs = ny - margine - th, nx - margine - tw
+    zona = a[ys:ys + th, xs:xs + tw]
+    if zona.ndim == 3:
+        mt, mo = mt[..., None], mo[..., None]
+    zona[...] = zona * (1 - mo)               # ombra scura
+    zona[...] = zona * (1 - mt) + mt          # testo bianco
+    return a
+
+
+def salva_immagine(arr, percorso, formato, firma=False):
     """arr in [0,1], 2D (grigi) o HxWx3 (RGB). L'immagine viene capovolta in
-    verticale perché i FITS hanno l'origine in basso (così il Nord resta in alto)."""
+    verticale perché i FITS hanno l'origine in basso (così il Nord resta in alto).
+    Con firma=True aggiunge «© Edoardo Battistel» in basso a destra."""
     from PIL import Image
     a = np.flipud(np.nan_to_num(np.asarray(arr, dtype=DTYPE), nan=0.0))
     a = np.clip(a, 0, 1)
+    if firma:
+        a = np.ascontiguousarray(a)
+        applica_firma(a)
     percorso = Path(percorso)
     if formato == "TIFF 16 bit":
         a16 = (a * 65535 + 0.5).astype(np.uint16)
@@ -1413,12 +1483,14 @@ def salva_fits(piani, wcs, percorso, storia=(), extra=None):
         h["NAXIS"] = 3
         h["NAXIS1"], h["NAXIS2"], h["NAXIS3"] = nx, ny, len(piani)
     h.extend(wcs.to_header(), update=True)
-    h["CREATOR"] = "Pipeline FITS"
+    h["CREATOR"] = (f"Pipeline FITS {VERSIONE}", "programma che ha creato il file")
+    h["AUTHOR"] = (AUTORE, "autore del programma")
     h["DATE"] = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+    h.add_comment(f"{COPYRIGHT_ASCII} - creato con Pipeline FITS {VERSIONE}")
     for k, v in (extra or {}).items():
-        h[k] = v
+        h[k] = _ascii(v) if isinstance(v, str) else v
     for s in storia:
-        h.add_history(str(s)[:70])
+        h.add_history(_ascii(s)[:70])
     percorso = Path(percorso)
     if percorso.exists():
         percorso.unlink()
@@ -1870,13 +1942,21 @@ def figura_in_rgba(fig):
     return np.asarray(fig.canvas.buffer_rgba()).copy()
 
 
-def salva_figura(fig, percorso, formato):
+def salva_figura(fig, percorso, formato, firma=False):
+    """Salva una figura delle analisi; con firma=True scrive «© Edoardo Battistel»
+    in piccolo nell'angolo in basso a destra (solo nel file, non sullo schermo)."""
     est = FORMATI_IMMAGINE.get(formato, ".png")
     p = Path(percorso).with_suffix(est)
     kw = {"dpi": 200}
     if est == ".jpg":
         kw["pil_kwargs"] = {"quality": 92}
-    fig.savefig(p, **kw)
+    t = fig.text(0.995, 0.005, FIRMA, ha="right", va="bottom", fontsize=8,
+                 color="0.45", alpha=0.8) if firma else None
+    try:
+        fig.savefig(p, **kw)
+    finally:
+        if t is not None:
+            t.remove()
     return p
 
 
@@ -1928,7 +2008,8 @@ class Stato:
             pass
 
     def scrivi_log(self):
-        r = [f"LOG DELLA PIPELINE FITS - {self.madre}", f"aggiornato il {datetime.now():%Y-%m-%d %H:%M:%S}", "",
+        r = [f"LOG DELLA PIPELINE FITS - {self.madre}", f"aggiornato il {datetime.now():%Y-%m-%d %H:%M:%S}",
+             f"Pipeline FITS {VERSIONE} - {COPYRIGHT}", "",
              "SCELTE PER FILE", "=" * 100,
              f"{'file':<14}{'incluso':<9}{'noise reduction':<26}{'fondo':<24}{'stretching':<28}{'riparazione'}",
              "-" * 100]

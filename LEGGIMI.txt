@@ -1,5 +1,6 @@
-PIPELINE FITS - dall'immagine grezza all'analisi scientifica
-============================================================
+PIPELINE FITS 1.4 - dall'immagine grezza all'analisi scientifica
+================================================================
+© 2026 Edoardo Battistel
 Per FITS di telescopi spaziali e a terra, in qualsiasi banda (UV, visibile,
 infrarosso, raggi X...). Funziona su Ubuntu/Linux e Windows 11.
 
@@ -15,7 +16,7 @@ File di questa cartella
 
 Creare l'eseguibile (una volta per sistema)
 -------------------------------------------
-UBUNTU:   cd ~/Claude/Astropy/programma_pipeline_fits
+UBUNTU:   cd ~/Claude/Astropy/programma_pipeline_fits/versione_1.4
           bash crea_eseguibile_ubuntu.sh
 WINDOWS:  installa Python da python.org ("Add python.exe to PATH"),
           poi doppio clic su crea_eseguibile_windows.bat
@@ -82,6 +83,15 @@ File salvati nella cartella madre
   stack_bn.*, stack_rgb.*, analisi_*.*, *.csv
   _pipeline_cache/        file temporanei e risultati intermedi (si può
                           cancellare quando il lavoro è finito)
+
+Autore e firma
+--------------
+  Il titolo della finestra e la riga in basso riportano «© 2026 Edoardo Battistel»;
+  "ℹ Informazioni" in alto a destra mostra versione e autore.
+  I FITS salvati hanno nell'intestazione AUTHOR = Edoardo Battistel e
+  CREATOR = Pipeline FITS 1.4. Con la casella "Firma © sulle immagini salvate"
+  (in alto, attiva di base) le immagini TIFF/PNG/JPEG di stack, RGB e analisi
+  hanno la scritta «© Edoardo Battistel» piccola in basso a destra.
 
 Dimensione del testo: A− / A+ in alto, oppure Ctrl + / Ctrl −.
 Errori dell'eseguibile: ~/.pipeline_fits.log

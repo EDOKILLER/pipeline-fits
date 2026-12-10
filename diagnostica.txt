@@ -1,3 +1,3 @@
-DIAGNOSTICA Pipeline FITS - 2026-10-30 21:29
+DIAGNOSTICA Pipeline FITS - 2026-10-30 21:39
 [ERRORE] SIMBAD: ConnectionError: SIMBAD non raggiungibile (simbad.cds.unistra.fr: DALFormatError; simbad.cfa.harvard.edu: DALQueryError). Controlla la connessione a Internet e riprova più tardi.
 [ok] catalogo OpenNGC incluso: 1 oggetti nel campo di NGC 346: NGC 346

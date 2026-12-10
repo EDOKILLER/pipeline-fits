@@ -1,4 +1,4 @@
-AUTOTEST Pipeline FITS
+AUTOTEST Pipeline FITS 1.4 - © 2026 Edoardo Battistel
 [ok] nomi dai filtri: ['f090.fits', 'f200a.fits', 'f200b.fits']
 [ok] copia verificata, originali e cartelle vuote cancellati
 [ok] filtro F090W, λ 0.9 µm, WCS
@@ -6,7 +6,7 @@ AUTOTEST Pipeline FITS
 [ok] stima del rumore σ = 0.97
 [ok] riduzione rumore 'gaussiano' (0.1 s), SNR 47.5 -> 244.4
 [ok] riduzione rumore 'mediano' (0.1 s), SNR 47.5 -> 299.2
-[ok] riduzione rumore 'box' (0.1 s), SNR 47.5 -> 283.8
+[ok] riduzione rumore 'box' (0.0 s), SNR 47.5 -> 283.8
 [ok] riduzione rumore 'wavelet' (0.5 s), SNR 47.5 -> 127.4
 [ok] riduzione rumore 'tv' (0.1 s), SNR 47.5 -> 259.4
 [ok] riduzione rumore 'nlmeans' (0.2 s), SNR 47.5 -> 314.0
@@ -36,9 +36,11 @@ AUTOTEST Pipeline FITS
 [ok] combinazione 'mediana'
 [ok] combinazione 'massimo'
 [ok] FITS dello stack con WCS
-[ok] immagine TIFF 16 bit
-[ok] immagine PNG 8 bit
-[ok] immagine JPEG
+[ok] autore e copyright nell'intestazione del FITS: Edoardo Battistel
+[ok] immagine TIFF 16 bit con firma
+[ok] immagine PNG 8 bit con firma
+[ok] immagine JPEG con firma
+[ok] firma visibile solo nell'angolo in basso a destra
 [ok] pesi cromatici [(0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (1.0, 0.0, 0.0)]
 [ok] RGB salvato (FITS a 3 piani + TIFF 16 bit)
 [ok] analisi 'griglia'

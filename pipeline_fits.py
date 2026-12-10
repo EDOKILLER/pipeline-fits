@@ -48,6 +48,7 @@ from tkinter import ttk, filedialog, messagebox
 import motore_pipeline as M
 
 NOME = "Pipeline FITS"
+TITOLO = f"{NOME} {M.VERSIONE}  —  {M.COPYRIGHT}"
 FILE_CONFIG = Path.home() / ".pipeline_fits.json"
 ZOOM_PREDEFINITO = 1.1 if sys.platform == "win32" else 1.5
 ZOOM_MIN, ZOOM_MAX, ZOOM_PASSO = 0.8, 2.8, 0.1
@@ -489,7 +490,7 @@ class App(tk.Tk):
 
     def __init__(self):
         super().__init__()
-        self.title(NOME)
+        self.title(TITOLO)
         self.geometry("1440x880")
         self.minsize(1000, 640)
         try:
@@ -622,6 +623,10 @@ class App(tk.Tk):
         self.lbl_zoom.pack(side=tk.LEFT, padx=(4, 16))
         self.lbl_madre = ttk.Label(alto, text="Nessuna cartella madre", style="Campo.TLabel")
         self.lbl_madre.pack(side=tk.LEFT)
+        ttk.Button(alto, text="ℹ Informazioni", command=self._informazioni).pack(side=tk.RIGHT, padx=(8, 0))
+        self.chk_firma = CasellaGrande(alto, "Firma © sulle immagini salvate", self.cfg.get("firma", True),
+                                       lambda v: self._salva_cfg("firma", v))
+        self.chk_firma.pack(side=tk.RIGHT, padx=(8, 0))
         self.lbl_ram = ttk.Label(alto, text="", style="Nota.TLabel")
         self.lbl_ram.pack(side=tk.RIGHT)
 
@@ -637,6 +642,9 @@ class App(tk.Tk):
         # log e progresso sotto il visore
         bas = ttk.Frame(dx, padding=(6, 0, 6, 6))
         bas.pack(side=tk.BOTTOM, fill=tk.X)
+        # filigrana: nome dell'autore, tenue, sotto il registro
+        ttk.Label(bas, text=f"{NOME} {M.VERSIONE}  ·  {M.COPYRIGHT}", style="Nota.TLabel",
+                  anchor="e").pack(side=tk.BOTTOM, fill=tk.X)
         self.lbl_prog = ttk.Label(bas, text="")
         self.lbl_prog.pack(fill=tk.X)
         self.prog = ttk.Progressbar(bas, mode="determinate", maximum=1000)
@@ -943,6 +951,26 @@ class App(tk.Tk):
         self.sez_an = s
 
     # ================================================================ utilità
+    def _informazioni(self):
+        """Finestra con nome del programma, versione e autore."""
+        d = tk.Toplevel(self)
+        d.title(f"Informazioni su {NOME}")
+        d.transient(self)
+        d.resizable(False, False)
+        f = ttk.Frame(d, padding=24)
+        f.pack(fill=tk.BOTH, expand=True)
+        ttk.Label(f, text=f"{NOME}", style="Titolo.TLabel").pack(anchor="w")
+        ttk.Label(f, text=f"Versione {M.VERSIONE}").pack(anchor="w", pady=(4, 0))
+        ttk.Label(f, text=M.COPYRIGHT, style="Campo.TLabel").pack(anchor="w", pady=(12, 0))
+        ttk.Label(f, text="Dall'immagine FITS grezza all'analisi scientifica: rumore, fondo, stretching,\n"
+                          "stack in bianco e nero e RGB, analisi e oggetti con nome.", justify="left"
+                  ).pack(anchor="w", pady=(12, 0))
+        ttk.Label(f, text="Catalogo OpenNGC di Mattia Verga (licenza CC BY-SA 4.0).\n"
+                          "Usa astropy, photutils, reproject, scikit-image, matplotlib.",
+                  style="Nota.TLabel", justify="left").pack(anchor="w", pady=(12, 0))
+        ttk.Button(f, text="Chiudi", command=d.destroy).pack(anchor="e", pady=(16, 0))
+        d.grab_set()
+
     def _salva_cfg(self, k, v):
         self.cfg[k] = v
         salva_config(self.cfg)
@@ -1854,7 +1882,7 @@ class App(tk.Tk):
 
         def lavoro(log, prog):
             M.salva_fits(dati, w_out, p_fits, storia)
-            M.salva_immagine(dati, p_img, fmt)
+            M.salva_immagine(dati, p_img, fmt, firma=self.chk_firma.get())
             return p_fits, p_img
 
         def fatto(r):
@@ -2006,7 +2034,7 @@ class App(tk.Tk):
             log("Scrittura del FITS RGB (cubo a 3 piani)")
             M.salva_fits([rgb[..., 0], rgb[..., 1], rgb[..., 2]], w, p_fits, storia)
             log("Scrittura dell'immagine")
-            M.salva_immagine(rgb, p_img, fmt)
+            M.salva_immagine(rgb, p_img, fmt, firma=self.chk_firma.get())
             self.pipe.mem.libera(rgb)
             del rgb
             M.restituisci_ram()
@@ -2055,7 +2083,7 @@ class App(tk.Tk):
                         fig, righe = M.analisi_oggetti(d, w, max_nomi=max_nomi, log=log)
                     else:
                         fig, righe = M.FUNZIONI_ANALISI[k](d, w)
-                    pf = M.salva_figura(fig, self.madre / f"analisi_{k}", fmt)
+                    pf = M.salva_figura(fig, self.madre / f"analisi_{k}", fmt, firma=self.chk_firma.get())
                     pc = M.scrivi_csv(self.madre / M.CSV_ANALISI[k], righe) if k in M.CSV_ANALISI and righe else None
                     risultati.append({"chiave": k, "titolo": M.ANALISI[k], "rgba": M.figura_in_rgba(fig),
                                       "file": pf, "csv": pc, "righe": len(righe) if righe else 0})
@@ -2138,7 +2166,7 @@ def _fits_sintetico(percorso, filtro, rot_deg=0.0, scala_as=0.06, n=700, buco=Tr
 def autotest():
     import tempfile
     import shutil
-    print(f"AUTOTEST {NOME}")
+    print(f"AUTOTEST {NOME} {M.VERSIONE} - {M.COPYRIGHT}")
     ok = True
 
     def v(cond, testo):
@@ -2243,12 +2271,20 @@ def autotest():
         for metodo in ("mediana", "massimo"):
             M.combina_bn(rip, [1, 1, 1], metodo, stack)
             v(np.nanmax(stack) <= 1, f"combinazione '{metodo}'")
-        p = M.salva_fits(stack, w, madre / "stack_bn.fits", ["autotest"])
+        p = M.salva_fits(stack, w, madre / "stack_bn.fits", ["autotest: λ 0,9 µm, 350×350, è già → ok"])
         d, w2, f = M.carica_stack(p)
         v(d.shape == stack.shape and w2.has_celestial, "FITS dello stack con WCS")
+        hp = M.fits.getheader(p)
+        v(hp.get("AUTHOR") == M.AUTORE and "(C) 2026" in str(hp.get("COMMENT")),
+          f"autore e copyright nell'intestazione del FITS: {M.AUTORE}")
         for fmt in M.FORMATI_IMMAGINE:
-            q = M.salva_immagine(stack, madre / f"stack_bn{M.FORMATI_IMMAGINE[fmt]}", fmt)
-            v(q.stat().st_size > 1000, f"immagine {fmt}")
+            q = M.salva_immagine(stack, madre / f"stack_bn{M.FORMATI_IMMAGINE[fmt]}", fmt, firma=True)
+            v(q.stat().st_size > 1000, f"immagine {fmt} con firma")
+        prova = np.zeros((400, 600), np.float32)
+        q = M.salva_immagine(prova, madre / "firma.png", "PNG 8 bit", firma=True)
+        from PIL import Image
+        fa = np.asarray(Image.open(q))
+        v(fa[-60:, -300:].max() > 100 and fa[:200, :300].max() == 0, "firma visibile solo nell'angolo in basso a destra")
         pesi = M.pesi_cromatici([im.lambda_um for im in imgs])
         v(pesi[0][2] == 1.0 and max(pesi[1][0], pesi[2][0]) > 0.5, f"pesi cromatici {pesi}")
         rgb = M.combina_rgb(rip, pesi)

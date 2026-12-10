@@ -1,0 +1,57 @@
+AUTOTEST Pipeline FITS
+[ok] nomi dai filtri: ['f090.fits', 'f200a.fits', 'f200b.fits']
+[ok] copia verificata, originali e cartelle vuote cancellati
+[ok] filtro F090W, λ 0.9 µm, WCS
+[ok] lunghezze d'onda HST/JWST
+[ok] stima del rumore σ = 0.97
+[ok] riduzione rumore 'gaussiano' (0.1 s), SNR 47.5 -> 244.4
+[ok] riduzione rumore 'mediano' (0.1 s), SNR 47.5 -> 299.2
+[ok] riduzione rumore 'box' (0.1 s), SNR 47.5 -> 283.8
+[ok] riduzione rumore 'wavelet' (0.5 s), SNR 47.5 -> 127.4
+[ok] riduzione rumore 'tv' (0.1 s), SNR 47.5 -> 259.4
+[ok] riduzione rumore 'nlmeans' (0.2 s), SNR 47.5 -> 314.0
+[ok] fondo 'mediana' mediana 12.42
+[ok] fondo 'sextractor' mediana 12.17
+[ok] fondo 'mmm' mediana 12.06
+[ok] fondo 'media' mediana 12.57
+[ok] zone rovinate trovate: 1
+[ok] ricostruzione automatica + manuale
+[ok] stretching 'lineare'
+[ok] stretching 'asinh'
+[ok] stretching 'log'
+[ok] stretching 'sqrt'
+[ok] stretching 'power'
+[ok] stretching 'square'
+[ok] stretching 'sinh'
+[ok] stretching 'powerdist'
+[ok] stretching 'histeq'
+[ok] elaborazione completa RAM = disco
+[ok] zona rovinata ricostruita nell'elaborazione completa
+[ok] mosaico orientato 709×709 (Nord in alto 965×965)
+[ok] mosaico orientato senza angoli vuoti (pieno al 94%)
+[ok] stack su griglia 'riferimento' 350×350, centro allineato (1.00)
+[ok] stack su griglia 'mosaico' 795×795, centro allineato (1.00)
+[ok] ritaglio automatico 252×254 su 795×795: dati di tutti i filtri ovunque
+[ok] coordinate WCS del ritaglio corrette
+[ok] combinazione 'mediana'
+[ok] combinazione 'massimo'
+[ok] FITS dello stack con WCS
+[ok] immagine TIFF 16 bit
+[ok] immagine PNG 8 bit
+[ok] immagine JPEG
+[ok] pesi cromatici [(0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (1.0, 0.0, 0.0)]
+[ok] RGB salvato (FITS a 3 piani + TIFF 16 bit)
+[ok] analisi 'griglia'
+[ok] analisi 'snr'
+[ok] analisi 'gradiente'
+[ok] analisi 'strutture'
+[ok] analisi 'isofote'
+[ok] analisi 'sorgenti'
+[ok] analisi 'istogramma'
+[ok] analisi 'profilo' (100 righe CSV)
+[ok] analisi 'oggetti' (1 righe CSV)
+[ok] catalogo OpenNGC incluso: 1 oggetti nel campo, tra cui NGC 346
+[ok] analisi oggetti con OpenNGC (senza Internet)
+[ok] stato e log
+[ok] finestra Tk
+AUTOTEST SUPERATO
